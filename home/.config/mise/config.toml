@@ -23,6 +23,7 @@ shellcheck = "latest"
 shfmt = "latest"
 "uv" = "latest"
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
+pnpm = "latest"
 
 [settings]
 env_file = '.env'
