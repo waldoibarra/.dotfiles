@@ -103,7 +103,10 @@ class OpenSpecSyncTests(unittest.TestCase):
             }))
             home = Path(scratch) / "home"
             home.mkdir()
-            env = dict(os.environ, HOME=str(home), OPENSPEC_TELEMETRY="0")
+            env = dict(
+                os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+                OPENSPEC_TELEMETRY="0",
+            )
             initial = subprocess.run(
                 [sys.executable, str(updater / "sync-openspec.py")],
                 env=env, capture_output=True, text=True, timeout=50,
@@ -169,6 +172,17 @@ class OpenSpecSyncTests(unittest.TestCase):
             )
             self.assertNotEqual(failed.returncode, 0)
             self.assertFalse((home / ".agents/skills/openspec-propose").is_symlink())
+            legacy = home / ".claude/skills/openspec-propose"
+            legacy.parent.mkdir(parents=True)
+            legacy.symlink_to("../../.agents/skills/openspec-explore")
+            preflight = [sys.executable, str(updater / "sync-skills.py"), "--preflight"]
+            conflict = subprocess.run(preflight, env=env, capture_output=True, text=True)
+            self.assertIn("Conflicting skill destination", conflict.stderr)
+            legacy.unlink()
+            legacy.symlink_to("../../.agents/skills/openspec-propose")
+            check = subprocess.run(preflight, env=env, capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, check.stderr)
+            self.assertFalse(legacy.exists())
             capture.write_text("")
             for run_number in range(2):
                 result = subprocess.run([sys.executable, str(updater / "sync-openspec.py")],
@@ -176,6 +190,8 @@ class OpenSpecSyncTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 calls = [json.loads(line) for line in capture.read_text().splitlines()]
                 self.assertEqual(sum(call[0] == "init" for call in calls), 1)
+                self.assertEqual(calls[0][calls[0].index("--scope") + 1], "project")
+                self.assertEqual(os.readlink(legacy), "../../.agents/skills/openspec-propose")
                 current = []
                 for name in (
                     "apply-change", "archive-change", "explore", "propose",

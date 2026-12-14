@@ -12,6 +12,14 @@ import sys
 from importlib.util import module_from_spec, spec_from_file_location
 
 
+def initialize(root, env):
+    subprocess.run(
+        ["openspec", "init", "--tools", "agents", "--scope", "project",
+          "--no-animation", str(root)],
+        env=env, check=True, stdin=subprocess.DEVNULL,
+    )
+
+
 def main():
     root = Path(__file__).resolve().parents[2]
     env = dict(os.environ, OPENSPEC_TELEMETRY="0")
@@ -34,10 +42,7 @@ def main():
             )
     fresh = len(missing) == len(skill_sync.OPEN_SPEC)
     if fresh:
-        subprocess.run(
-            ["openspec", "init", "--tools", "agents", "--no-animation", str(root)],
-            env=env, check=True, stdin=subprocess.DEVNULL,
-        )
+        initialize(root, env)
     preview = subprocess.run(
         ["openspec", "update", "--dry-run", "--json", str(root)],
         env=env, check=True, capture_output=True, text=True,
@@ -62,8 +67,7 @@ def main():
                     destination = staging / "openspec/config.yaml"
                     destination.parent.mkdir(parents=True)
                     shutil.copy2(config, destination)
-                subprocess.run(["openspec", "init", "--tools", "agents", "--no-animation",
-                                str(staging)], env=env, check=True, stdin=subprocess.DEVNULL)
+                initialize(staging, env)
                 staged = staging / ".agents/skills"
                 for name in skill_sync.OPEN_SPEC:
                     if name not in missing and (generated / name / "SKILL.md").read_bytes() != (

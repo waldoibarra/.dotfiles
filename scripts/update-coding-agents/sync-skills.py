@@ -131,6 +131,13 @@ def preflight(declaration, home):
             raise ValueError("Conflicting skill content: %s" % content)
         for client in ("claude-code", "cursor"):
             check_link(home / CLIENTS[client] / name, content)
+    # OpenSpec also writes a project-only router and references.
+    router = ROOT / ".agents/skills/openspec"
+    references = router / "references"
+    safe_parents(references / "entry", ROOT)
+    for entry in (router / "SKILL.md", *references.glob("*.md")):
+        if entry.is_symlink():
+            raise ValueError("Conflicting generated skill path: %s" % entry)
     for name in OPEN_SPEC:
         generated = ROOT / ".agents/skills" / name
         if generated.is_symlink():
@@ -138,8 +145,16 @@ def preflight(declaration, home):
         document = generated / "SKILL.md"
         if document.is_symlink():
             raise ValueError("Conflicting generated skill document: %s" % document)
-        for client in CLIENTS:
-            check_link(home / CLIENTS[client] / name, generated)
+        shared = home / CLIENTS["pi"] / name
+        linked = check_link(shared, generated)
+        for client in ("claude-code", "cursor"):
+            destination = home / CLIENTS[client] / name
+            # Older client links become valid when sync restores the missing Pi link.
+            if not linked and destination.is_symlink():
+                relative = os.path.relpath(shared, destination.parent)
+                if os.readlink(destination) in (str(shared), relative):
+                    continue
+            check_link(destination, generated)
 
 
 def native(*args, env=None):

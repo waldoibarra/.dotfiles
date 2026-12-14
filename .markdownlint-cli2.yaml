@@ -5,6 +5,7 @@ ignores:
   - "raw/**"
   - "dotbot/**"
   # Native OpenSpec skills are generated upstream; authored openspec/ artifacts remain checked.
+  - ".agents/skills/openspec/**"
   - ".agents/skills/openspec-*/**"
   # Pure `@`-import files (no heading, single line) — MD041 doesn't apply.
   - "CLAUDE.md"

@@ -1,6 +1,6 @@
 {
   "Exclude": [
-    "^\\.agents/skills/openspec-",
+    "^\\.agents/skills/openspec(-|/)",
     "^raw/",
     "home/\\.agents/skills/shell-scripting/references/google-shell-style-guide\\.md",
     "^docs/spikes/pi-media-learning-and-live-voice-evidence/"
