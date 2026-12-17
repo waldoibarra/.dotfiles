@@ -31,6 +31,9 @@
       "openai-codex/gpt-6-astra": {
         "reserveTokens": 128000
       },
+      "openai-codex/gpt-6.3-astra": {
+        "reserveTokens": 128000
+      },
       "openai-codex/gpt-6-luna": {
         "reserveTokens": 128000
       },
